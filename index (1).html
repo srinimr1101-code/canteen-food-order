@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1c1917">
+<title>Campus Canteen – Food Ordering</title>
+<style>
+/* ===== Theme ===== */
+:root{--o:#ff6b1a;--o2:#ff9a3c;--dk:#1c1917;--bg:#fff7ef;--mu:#78716c;--gn:#16a34a;--rd:#dc2626;--ln:#f1e4d6}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--dk);padding-bottom:92px}
+header{position:sticky;top:0;z-index:20;background:var(--dk);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--o),var(--o2));display:grid;place-items:center;font-size:24px;box-shadow:0 4px 12px #ff6b1a66}
+header h1{font-size:18px;flex:1;line-height:1.15}header small{display:block;font-weight:400;opacity:.7;font-size:11px}
+.hc{position:relative;background:#ffffff1c;border:0;color:#fff;border-radius:14px;padding:10px 14px;font-size:18px;cursor:pointer}
+.bd{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--o);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px;font-weight:700}
+.bd:empty,.bd.z{display:none}
+main{max-width:1000px;margin:auto;padding:16px;animation:fi .35s ease}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}}
+h2{font-size:20px;margin:22px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mu{color:var(--mu)}.sm{font-size:13px}
+/* Bottom navigation */
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;display:flex;justify-content:center;gap:4px;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px);box-shadow:0 -4px 24px #0002}
+nav button{flex:1;max-width:120px;border:0;background:none;padding:6px 2px;font-size:11px;font-weight:600;color:var(--mu);border-radius:14px;position:relative;cursor:pointer;transition:.2s}
+nav button span{display:block;font-size:22px}nav button.on{color:var(--o);background:#fff0e5}
+nav .bd{top:0;right:14px}
+/* Buttons & inputs */
+.btn{background:linear-gradient(135deg,var(--o),var(--o2));color:#fff;border:0;border-radius:14px;min-height:50px;padding:0 22px;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 6px 16px #ff6b1a44}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.96)}
+.btn.ghost{background:#fff;color:var(--dk);box-shadow:none;border:2px solid var(--ln)}.btn.red{background:var(--rd);box-shadow:none}.btn.s{min-height:38px;padding:0 14px;font-size:13px;border-radius:10px}.btn.w{width:100%}
+input,select{width:100%;min-height:48px;border:2px solid var(--ln);border-radius:12px;padding:0 14px;background:#fff;outline:none;transition:.2s}
+input:focus,select:focus{border-color:var(--o)}input.err,select.err{border-color:var(--rd);background:#fff1f1}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:10px}label input,label select{margin-top:4px;font-weight:400}
+label.ck{display:inline-flex;align-items:center;gap:8px;margin-right:16px}label.ck input{width:20px;min-height:20px;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row{display:flex;gap:10px;margin-top:10px}.row .btn{flex:1}
+/* Hero & chips */
+.hero{background:linear-gradient(135deg,#1c1917,#44200c 55%,var(--o));color:#fff;border-radius:24px;padding:24px 20px;box-shadow:0 10px 30px #ff6b1a33}
+.hero h2{margin:0 0 4px;font-size:24px}.hero p{opacity:.85;margin-bottom:14px}
+.sb{display:flex;gap:8px}.sb input{border:0}.sb .btn{min-height:48px}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.ct{background:#fff;border:0;border-radius:20px;padding:18px 8px;text-align:center;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #0001;transition:.2s}
+.ct:hover{transform:translateY(-4px);box-shadow:0 10px 22px #ff6b1a33}.ct span{display:block;font-size:34px;margin-bottom:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.chip{flex:none;border:2px solid var(--ln);background:#fff;border-radius:22px;padding:9px 16px;font-weight:600;cursor:pointer;transition:.2s}.chip.on{background:var(--o);border-color:var(--o);color:#fff}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+/* Food cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 16px #0001;transition:.25s;animation:fi .4s both}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 26px #ff6b1a2e}
+.im{height:120px;display:grid;place-items:center;font-size:56px;background:linear-gradient(135deg,#fff0e0,#ffd9b8);position:relative}.im img{width:100%;height:100%;object-fit:cover}
+.vb{position:absolute;top:8px;left:8px;font-style:normal;font-size:10px;font-weight:800;padding:3px 8px;border-radius:10px;color:#fff;background:var(--gn)}.vb.n{background:var(--rd)}
+.so{position:absolute;inset:0;background:#fffc;display:grid;place-items:center;font-size:15px;color:var(--rd)}.card.off{opacity:.75}
+.cb{padding:12px}.cb h4{font-size:15px}.cb small{color:var(--mu)}
+.pr{display:flex;align-items:center;justify-content:space-between;margin-top:10px;font-size:17px;min-height:40px}
+.add{background:var(--o);color:#fff;border:0;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;transition:.2s}.add:active{transform:scale(.92)}
+.qt{display:flex;align-items:center;gap:8px;background:#fff0e5;border-radius:12px;padding:3px}.qt button{width:34px;height:34px;border:0;border-radius:10px;background:var(--o);color:#fff;font-size:18px;font-weight:700;cursor:pointer}.qt span{min-width:18px;text-align:center;font-weight:700;font-size:15px}
+/* Lists */
+.box{background:#fff;border-radius:20px;padding:16px;box-shadow:0 4px 16px #0001;margin-bottom:14px}
+.li{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--ln)}.li:last-child{border:0}
+.th{width:54px;height:54px;border-radius:14px;background:#ffe9d3;display:grid;place-items:center;font-size:28px;overflow:hidden;flex:none}.th img{width:100%;height:100%;object-fit:cover}
+.li .in{flex:1;min-width:0}.li .in b{display:block}
+.tot{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding-top:12px}
+.empty{text-align:center;padding:40px 10px;color:var(--mu)}.empty span{font-size:60px;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.st{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 14px #0001}.st b{font-size:26px;color:var(--o);display:block}
+.tg{position:relative;width:48px;height:28px;border-radius:14px;background:#d6d3d1;border:0;cursor:pointer;transition:.2s;flex:none}.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}.tg.on{background:var(--gn)}.tg.on::after{left:23px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;text-align:left;border-bottom:1px solid var(--ln)}.sc{overflow-x:auto}
+/* Modal & toast */
+.md{position:fixed;inset:0;background:#000a;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;overflow:auto}.md.on{display:flex}
+.mb{background:#fff;border-radius:24px;padding:20px;width:100%;max-width:440px;max-height:92vh;overflow:auto;animation:fi .25s}
+.tok{background:linear-gradient(135deg,var(--o),var(--o2));color:#fff;text-align:center;border-radius:16px;padding:14px;font-size:28px;font-weight:800;margin:12px 0}
+.pv{width:100%;height:120px;object-fit:cover;border-radius:12px;margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(30px);background:var(--dk);color:#fff;padding:12px 20px;border-radius:24px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90vw;text-align:center}#toast.on{opacity:1;transform:translateX(-50%)}
+@media(min-width:700px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.im{height:140px}}
+@media print{body>*:not(#md){display:none!important}#md{position:static;background:none;display:block}.mb{box-shadow:none;max-width:none}.noprint{display:none!important}}
+</style></head><body>
+<header><div class="logo">🍽️</div><h1>Campus Canteen<small>Fresh food · Quick token · No queue</small></h1><button class="hc" data-a="go" data-i="cart" aria-label="Cart">🛒<span class="bd" id="hb"></span></button></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="md" id="md"><div class="mb" id="mb"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* ===== Storage helpers (all data lives in localStorage) ===== */
+const $=id=>document.getElementById(id);
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const SV=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){toast('Storage full – remove some photos')}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS=['Breakfast','Lunch','Snacks','Beverages'],CI=['🌅','🍛','🥟','🥤'];
+const DEF=[
+ [1,'Idli',20,'Breakfast',1,'🍚',1],[2,'Dosa',35,'Breakfast',1,'🥞',1],[3,'Pongal',30,'Breakfast',1,'🍲',0],
+ [4,'Veg Meals',60,'Lunch',1,'🍛',1],[5,'Chicken Biryani',90,'Lunch',0,'🍗',1],[6,'Curd Rice',40,'Lunch',1,'🥣',0],
+ [7,'Samosa',10,'Snacks',1,'🥟',1],[8,'Egg Puff',15,'Snacks',0,'🥚',0],[9,'Veg Puff',12,'Snacks',1,'🥐',0],
+ [10,'Tea',10,'Beverages',1,'🍵',1],[11,'Coffee',15,'Beverages',1,'☕',1],[12,'Cool Drink',25,'Beverages',1,'🥤',0]
+].map(a=>({id:a[0],name:a[1],price:a[2],cat:a[3],veg:!!a[4],emoji:a[5],pop:!!a[6],avail:true,img:''}));
+let menu=LS('cc_menu')||DEF,cart=LS('cc_cart')||{},stu=LS('cc_stu')||{},orders=LS('cc_orders')||[],tok=LS('cc_tok')||100;
+let V='home',F={q:'',cat:'All',veg:'all',sort:''},tmpImg='';
+const money=n=>'₹'+n;
+const cnt=()=>Object.values(cart).reduce((a,b)=>a+b,0);
+const dt=d=>new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
+function modal(h){$('mb').innerHTML=h;$('md').classList.add('on')}
+function closeM(){$('md').classList.remove('on')}
+/* ===== Shared pieces ===== */
+const pic=f=>f.img?`<img src="${f.img}" alt="${esc(f.name)}">`:(f.emoji||'🍽️');
+function card(f,i){const q=cart[f.id]||0;
+ return `<div class="card ${f.avail?'':'off'}" style="animation-delay:${Math.min(i,10)*40}ms"><div class="im">${pic(f)}<i class="vb ${f.veg?'':'n'}">${f.veg?'Veg':'Non-Veg'}</i>${f.avail?'':'<b class="so">Unavailable</b>'}</div>
+ <div class="cb"><h4>${esc(f.name)}</h4><small>${f.cat}</small><div class="pr"><b>${money(f.price)}</b>${!f.avail?'':q?`<div class="qt"><button data-a="dec" data-i="${f.id}">−</button><span>${q}</span><button data-a="inc" data-i="${f.id}">+</button></div>`:`<button class="add" data-a="inc" data-i="${f.id}">Add</button>`}</div></div></div>`}
+const cards=l=>l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<div class="empty"><span>🔍</span>No food found</div>';
+function badge(){const n=cnt();for(const e of document.querySelectorAll('.bd[data-b],#hb')){e.textContent=n||'';e.classList.toggle('z',!n)}}
+/* ===== Views ===== */
+const views={
+home(){const av=menu.filter(f=>f.avail),pop=av.filter(f=>f.pop);
+ return `<div class="hero"><h2>Welcome, Students! 👋</h2><p>Hungry? Order from your phone and just pick up with your token.</p>
+ <form class="sb" data-form="search"><input id="hq" placeholder="Search idli, dosa, biryani…"><button class="btn">Search</button></form></div>
+ <h2>Categories</h2><div class="cats">${CATS.map((c,i)=>`<button class="ct" data-a="cat" data-i="${c}"><span>${CI[i]}</span>${c}</button>`).join('')}</div>
+ <h2>🔥 Popular</h2>${cards(pop)}
+ <h2>✅ Available now <button class="btn ghost s" data-a="go" data-i="menu">Full menu</button></h2>${cards(av.slice(0,8))}`},
+menu(){return `<h2 style="margin-top:4px">Food Menu</h2><input id="mq" data-f="q" placeholder="🔍 Search food…" value="${esc(F.q)}">
+ <div class="chips" style="margin-top:10px">${['All',...CATS].map(c=>`<button class="chip ${F.cat==c?'on':''}" data-a="cat" data-i="${c}">${c}</button>`).join('')}</div>
+ <div class="fl"><select data-f="veg"><option value="all">Veg & Non-Veg</option><option value="v" ${F.veg=='v'?'selected':''}>🟢 Veg only</option><option value="n" ${F.veg=='n'?'selected':''}>🔴 Non-Veg only</option></select>
+ <select data-f="sort"><option value="">Sort by price</option><option value="a" ${F.sort=='a'?'selected':''}>Low to High</option><option value="d" ${F.sort=='d'?'selected':''}>High to Low</option></select></div><div id="grid">${cards(filtered())}</div>`},
+cart(){const it=items();
+ if(!it.length)return `<div class="empty"><span>🛒</span><p>Your cart is empty</p><br><button class="btn" data-a="go" data-i="menu">Browse Menu</button></div>`;
+ const tot=it.reduce((a,x)=>a+x.f.price*x.q,0),yr=['1st Year','2nd Year','3rd Year','4th Year'].flatMap(y=>[1,2].map(s=>`${y} – Sem ${s}`));
+ return `<h2 style="margin-top:4px">My Cart <button class="btn ghost s" data-a="clear">Clear Cart</button></h2><div class="box">${it.map(x=>`<div class="li"><div class="th">${pic(x.f)}</div><div class="in"><b>${esc(x.f.name)}${x.f.avail?'':' (unavailable)'}</b><span class="mu sm">${money(x.f.price)} × ${x.q} = <b style="display:inline;color:var(--o)">${money(x.f.price*x.q)}</b></span></div>
+ <div class="qt"><button data-a="dec" data-i="${x.f.id}">−</button><span>${x.q}</span><button data-a="inc" data-i="${x.f.id}">+</button></div><button class="btn ghost s" data-a="rm" data-i="${x.f.id}">✕</button></div>`).join('')}
+ <div class="tot"><span>Total (${cnt()} items)</span><span style="color:var(--o)">${money(tot)}</span></div></div>
+ <h2>🎓 Student Details</h2><div class="box"><label>Student Name<input id="s_name" data-s="name" value="${esc(stu.name)}" maxlength="40" placeholder="e.g. Arun Kumar"></label>
+ <div class="two"><label>Roll Number<input id="s_roll" data-s="roll" value="${esc(stu.roll)}" maxlength="20" placeholder="21CS101"></label><label>Department<input id="s_dept" data-s="dept" list="dl" value="${esc(stu.dept)}" maxlength="30" placeholder="CSE"></label></div>
+ <datalist id="dl"><option>CSE</option><option>IT</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option><option>AI&DS</option></datalist>
+ <label>Year / Semester<select id="s_year" data-s="year"><option value="">Select…</option>${yr.map(y=>`<option ${stu.year==y?'selected':''}>${y}</option>`).join('')}</select></label>
+ <label>Phone Number (optional)<input id="s_phone" data-s="phone" type="tel" inputmode="numeric" maxlength="10" value="${esc(stu.phone)}" placeholder="10-digit mobile"></label>
+ <button class="btn w" data-a="place">Place Order · ${money(tot)}</button></div>`},
+orders(){return `<h2 style="margin-top:4px">My Orders ${orders.length?'<button class="btn ghost s" data-a="clro">Clear History</button>':''}</h2>`+
+ (orders.length?orders.map(oc).join(''):'<div class="empty"><span>🧾</span>No orders yet</div>')},
+admin(){const sales=orders.reduce((a,o)=>a+o.total,0);
+ return `<h2 style="margin-top:4px">⚙️ Admin Dashboard</h2><div class="stats"><div class="st"><b>${orders.length}</b>Total Orders</div><div class="st"><b>${money(sales)}</b>Total Sales</div><div class="st"><b>${menu.length}</b>Food Items</div><div class="st"><b>${menu.filter(f=>!f.avail).length}</b>Unavailable</div></div>
+ <h2>Manage Food <button class="btn s" data-a="addf">+ Add Food</button></h2><div class="box">${menu.map(f=>`<div class="li"><div class="th">${pic(f)}</div><div class="in"><b>${esc(f.name)} · ${money(f.price)}</b><span class="mu sm">${f.cat} · ${f.veg?'Veg':'Non-Veg'}${f.pop?' · Popular':''}</span></div>
+ <button class="tg ${f.avail?'on':''}" data-a="tg" data-i="${f.id}" title="Available" aria-label="Toggle availability"></button><button class="btn ghost s" data-a="ed" data-i="${f.id}">Edit</button><button class="btn red s" data-a="del" data-i="${f.id}">🗑</button></div>`).join('')||'<div class="empty">No items. Add some!</div>'}</div>
+ <button class="btn ghost s" data-a="reset">Reset menu to default</button>
+ <h2>All Student Orders</h2><div class="box sc">${orders.length?`<table><tr><th>Token</th><th>Student</th><th>Items</th><th>Total</th><th>Date</th></tr>${orders.map(o=>`<tr><td><a href="#" data-a="vo" data-i="${o.token}" style="color:var(--o);font-weight:700">${o.token}</a></td><td>${esc(o.stu.name)}<br><span class="mu">${esc(o.stu.roll)}</span></td><td>${o.items.map(i=>i.q+'× '+esc(i.n)).join(', ')}</td><td>${money(o.total)}</td><td>${dt(o.date)}</td></tr>`).join('')}</table>`:'<div class="empty">No orders yet</div>'}</div>`}
+};
+const oc=o=>`<div class="box"><div class="li" style="border:0;padding:0"><div class="in"><b style="color:var(--o);font-size:18px">Token ${o.token}</b><span class="mu sm">${dt(o.date)}</span><div class="sm" style="margin-top:6px">${o.items.map(i=>i.q+'× '+esc(i.n)).join(', ')}</div></div><div style="text-align:right"><b style="font-size:20px">${money(o.total)}</b><br><button class="btn ghost s" style="margin-top:6px" data-a="vo" data-i="${o.token}">View</button></div></div></div>`;
+function items(){return Object.keys(cart).map(id=>({f:menu.find(x=>x.id==id),q:cart[id]})).filter(x=>x.f)}
+function filtered(){let l=menu.filter(f=>(F.cat=='All'||f.cat==F.cat)&&f.name.toLowerCase().includes(F.q.trim().toLowerCase())&&(F.veg=='all'||(F.veg=='v')==f.veg));
+ if(F.sort)l=[...l].sort((a,b)=>F.sort=='a'?a.price-b.price:b.price-a.price);return l}
+function render(){$('app').innerHTML=views[V]();
+ $('nav').innerHTML=[['home','🏠','Home'],['menu','🍴','Menu'],['cart','🛒','Cart'],['orders','🧾','Orders'],['admin','⚙️','Admin']].map(n=>`<button class="${V==n[0]?'on':''}" data-a="go" data-i="${n[0]}"><span>${n[1]}</span>${n[2]}${n[0]=='cart'?'<b class="bd" data-b></b>':''}</button>`).join('');badge()}
+function go(v){V=v;render();scrollTo({top:0,behavior:'smooth'})}
+const save=()=>{SV('cc_menu',menu);SV('cc_cart',cart);SV('cc_orders',orders);SV('cc_tok',tok)};
+function cs(){save();V=='menu'?($('grid').innerHTML=cards(filtered()),badge()):render()}
+/* ===== Bill / order ===== */
+function bill(o,fresh){modal(`<div id="bill"><div style="text-align:center"><div class="logo" style="margin:auto;width:52px;height:52px">🍽️</div><h3 style="margin-top:6px">Campus Canteen</h3><p class="mu sm">${fresh?'✅ Order Confirmed':'Order Bill'}</p></div>
+ <div class="tok">Token ${o.token}</div><p class="sm"><b>Date:</b> ${dt(o.date)}</p>
+ <p class="sm"><b>Name:</b> ${esc(o.stu.name)}<br><b>Roll No:</b> ${esc(o.stu.roll)} · <b>Dept:</b> ${esc(o.stu.dept)}<br><b>Year/Sem:</b> ${esc(o.stu.year)}${o.stu.phone?`<br><b>Phone:</b> ${esc(o.stu.phone)}`:''}</p><br>
+ <table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Amt</th></tr>${o.items.map(i=>`<tr><td>${esc(i.n)}</td><td>${i.q}</td><td>${money(i.p)}</td><td>${money(i.p*i.q)}</td></tr>`).join('')}</table>
+ <div class="tot"><span>Total</span><span style="color:var(--o)">${money(o.total)}</span></div><p class="mu sm" style="text-align:center;margin-top:10px">Show this token at the counter. Thank you!</p></div>
+ <div class="row noprint"><button class="btn" data-a="print">🖨 Print Bill</button><button class="btn ghost" data-a="closem">Close</button></div>`)}
+function place(){const it=items();if(!it.length)return toast('Your cart is empty');
+ const na=it.filter(x=>!x.f.avail);if(na.length){na.forEach(x=>delete cart[x.f.id]);cs();return toast('Unavailable items were removed: '+na.map(x=>x.f.name).join(', '))}
+ const bad=(id,m)=>{const e=$(id);e.classList.add('err');e.focus();toast(m)};
+ for(const e of document.querySelectorAll('.err'))e.classList.remove('err');
+ const s=stu;
+ if(!/^[A-Za-z][A-Za-z .]{1,39}$/.test((s.name||'').trim()))return bad('s_name','Enter a valid student name');
+ if(!/^[A-Za-z0-9\-\/]{3,20}$/.test((s.roll||'').trim()))return bad('s_roll','Enter a valid roll number (3–20 letters/numbers)');
+ if(!(s.dept||'').trim())return bad('s_dept','Enter your department');
+ if(!s.year)return bad('s_year','Select year / semester');
+ if(s.phone&&!/^[6-9]\d{9}$/.test(s.phone))return bad('s_phone','Phone must be a valid 10-digit number');
+ const o={token:'T'+(++tok),date:new Date().toISOString(),stu:{name:s.name.trim(),roll:s.roll.trim().toUpperCase(),dept:s.dept.trim(),year:s.year,phone:s.phone||''},
+  items:it.map(x=>({n:x.f.name,p:x.f.price,q:x.q})),total:it.reduce((a,x)=>a+x.f.price*x.q,0)};
+ orders.unshift(o);cart={};save();render();bill(o,true)}
+/* ===== Admin food form ===== */
+const prev=()=>tmpImg?`<img class="pv" src="${tmpImg}" alt=""><button class="btn ghost s" data-a="rmimg">Remove photo</button>`:'';
+function form(id){const f=id?menu.find(x=>x.id==id):{cat:'Snacks',veg:true,avail:true,emoji:'🍽️'};tmpImg=f.img||'';
+ modal(`<h3>${id?'Edit':'Add'} Food</h3><br><input type="hidden" id="fid" value="${id||''}"><label>Name<input id="fn" value="${esc(f.name)}" maxlength="40"></label>
+ <div class="two"><label>Price (₹)<input id="fp" type="number" min="1" value="${f.price||''}"></label><label>Emoji<input id="fe" value="${esc(f.emoji)}" maxlength="4"></label></div>
+ <div class="two"><label>Category<select id="fc">${CATS.map(c=>`<option ${c==f.cat?'selected':''}>${c}</option>`).join('')}</select></label>
+ <label>Type<select id="fv"><option value="1" ${f.veg?'selected':''}>Veg</option><option value="0" ${f.veg?'':'selected'}>Non-Veg</option></select></label></div>
+ <label class="ck"><input type="checkbox" id="fa" ${f.avail?'checked':''}>Available</label><label class="ck"><input type="checkbox" id="fo" ${f.pop?'checked':''}>Popular</label><br><br>
+ <label>Real food photo (optional)<input type="file" id="ff" accept="image/*"></label><div id="fprev">${prev()}</div>
+ <div class="row"><button class="btn" data-a="savef">Save</button><button class="btn ghost" data-a="closem">Cancel</button></div>`)}
+function photo(file){if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);tmpImg=c.toDataURL('image/jpeg',.75);$('fprev').innerHTML=prev()};im.src=r.result};r.readAsDataURL(file)}
+function savef(){const n=$('fn').value.trim(),p=+$('fp').value;if(n.length<2)return toast('Enter food name');if(!(p>0)||p>5000)return toast('Enter a valid price');
+ const id=$('fid').value,d={name:n,price:Math.round(p),cat:$('fc').value,veg:$('fv').value=='1',emoji:$('fe').value.trim()||'🍽️',avail:$('fa').checked,pop:$('fo').checked,img:tmpImg};
+ if(id)Object.assign(menu.find(x=>x.id==id),d);else menu.push({id:Date.now(),...d});
+ save();closeM();render();toast('Food saved ✔')}
+/* ===== Actions (event delegation) ===== */
+const act={
+ go,inc(i){const f=menu.find(x=>x.id==i);if(!f||!f.avail)return toast('Sorry, this item is unavailable');cart[i]=(cart[i]||0)+1;cs()},
+ dec(i){if(--cart[i]<=0)delete cart[i];cs()},rm(i){delete cart[i];cs()},
+ clear(){if(cnt()&&confirm('Clear all items from cart?')){cart={};cs()}},
+ cat(i){F.cat=i;go('menu')},place,closem:closeM,print:()=>print(),
+ vo(i){const o=orders.find(x=>x.token==i);if(o)bill(o,false)},
+ clro(){if(confirm('Delete all order history?')){orders=[];save();render()}},
+ addf:()=>form(),ed:form,rmimg(){tmpImg='';$('fprev').innerHTML=''},savef,
+ tg(i){const f=menu.find(x=>x.id==i);f.avail=!f.avail;if(!f.avail)delete cart[i];save();render()},
+ del(i){const f=menu.find(x=>x.id==i);if(confirm('Delete '+f.name+'?')){menu=menu.filter(x=>x.id!=i);delete cart[i];save();render()}},
+ reset(){if(confirm('Reset menu to default items? Your custom items will be lost.')){menu=JSON.parse(JSON.stringify(DEF));save();render()}}
+};
+document.addEventListener('click',e=>{if(e.target.id=='md')return closeM();const t=e.target.closest('[data-a]');if(!t)return;e.preventDefault();act[t.dataset.a]?.(t.dataset.i)});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.form=='search'){F.q=$('hq').value;F.cat='All';go('menu')}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f=='q'){F.q=t.value;$('grid').innerHTML=cards(filtered())}
+ if(t.dataset.s){stu[t.dataset.s]=t.value;SV('cc_stu',stu);t.classList.remove('err')}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.f&&t.dataset.f!='q'){F[t.dataset.f]=t.value;$('grid').innerHTML=cards(filtered())}
+ if(t.id=='ff')photo(t.files[0]);if(t.dataset.s){stu[t.dataset.s]=t.value;SV('cc_stu',stu)}});
+render();
+</script></body></html>
